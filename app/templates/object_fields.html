@@ -1,0 +1,14 @@
+<label>Название<input name="name" value="{{ obj.name or '' }}" maxlength="255"{% if name_required %} required{% endif %}></label>
+<label>Тип<select name="type_id" aria-label="Тип" required>
+    {% if not obj.type_id %}<option value="">Выберите тип</option>{% endif %}
+    {% for item in types %}<option value="{{ item.type_id }}" {% if item.type_id == obj.type_id %}selected{% endif %}>{{ item.name_ru }}</option>{% endfor %}
+</select></label>
+<label>Оператор<select name="operator_id" aria-label="Оператор">
+    <option value="0">Не указан</option>
+    {% for item in operators %}<option value="{{ item.organization_id }}" {% if item.organization_id == obj.operator_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+</select></label>
+<label>Бренд<select name="brand_id" aria-label="Бренд">
+    <option value="0">Не указан</option>
+    {% for item in brands %}<option value="{{ item.brand_id }}" {% if item.brand_id == obj.brand_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+</select></label>
+<label>Адрес<input name="address" value="{{ obj.address or '' }}" maxlength="512"></label>

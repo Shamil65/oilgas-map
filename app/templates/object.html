@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ obj.display_name }} · Нефтегазовые объекты РБ{% endblock %}
+{% block content %}
+<a class="back" href="/">Вернуться к каталогу</a>
+<section class="panel detail">
+    <div class="page-title">
+        <div><h1>{{ obj.display_name }}</h1><p class="muted">{{ obj.type_name }}</p></div>
+        {% if not edit and user.role in ['editor', 'admin'] %}
+        <div class="actions">
+            <a class="button" href="/objects/{{ obj.object_id }}?edit=1">Редактировать</a>
+            {% if user.role == 'admin' %}<a class="delete-link" href="/objects/{{ obj.object_id }}/delete">Удалить</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% if saved %}<p class="notice" role="status">Изменения сохранены.</p>{% endif %}
+    {% if created %}<p class="notice" role="status">Объект добавлен.</p>{% endif %}
+    {% if edit %}
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form class="fields" action="/objects/{{ obj.object_id }}" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% set name_required = obj.coordinate_kind == 'manual' %}
+        {% include 'object_fields.html' %}
+        <div class="actions"><button type="submit">Сохранить</button><a href="/objects/{{ obj.object_id }}">Отмена</a></div>
+    </form>
+    {% else %}
+    <dl class="details">
+        <dt>Оператор</dt><dd>{{ obj.operator_name or 'Не указан' }}</dd>
+        <dt>Бренд</dt><dd>{{ obj.brand_name or 'Не указан' }}</dd>
+        <dt>Координаты</dt><dd>{{ obj.latitude }}, {{ obj.longitude }}{% if obj.coordinate_kind == 'center' %} · центр объекта{% endif %}</dd>
+        <dt>Адрес</dt><dd>{{ obj.address or 'Не указан' }}</dd>
+        {% if obj.ref %}<dt>Обозначение</dt><dd>{{ obj.ref }}</dd>{% endif %}
+        {% if obj.opening_hours %}<dt>Режим работы</dt><dd>{{ obj.opening_hours }}</dd>{% endif %}
+        {% if obj.website %}<dt>Сайт</dt><dd>{{ obj.website }}</dd>{% endif %}
+        <dt>Источник</dt><dd>{% if obj.osm_id %}<a href="https://www.openstreetmap.org/{{ obj.osm_type }}/{{ obj.osm_id }}" target="_blank" rel="noopener">{{ obj.source_name }}</a>{% else %}{{ obj.source_name }}{% endif %}{% if obj.license %} · {{ obj.license }}{% endif %}</dd>
+        {% if obj.snapshot_at %}<dt>Дата среза</dt><dd>{{ obj.snapshot_at.strftime('%d.%m.%Y %H:%M') }} UTC</dd>{% endif %}
+    </dl>
+    {% endif %}
+</section>
+{% endblock %}

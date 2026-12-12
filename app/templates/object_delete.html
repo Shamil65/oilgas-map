@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Удаление объекта · Нефтегазовые объекты РБ{% endblock %}
+{% block content %}
+<a class="back" href="/objects/{{ obj.object_id }}">Вернуться к карточке</a>
+<section class="panel detail">
+    <div class="page-title"><h1>Удалить объект?</h1></div>
+    <p>«{{ obj.display_name }}» (ID {{ obj.object_id }}) будет удалён из базы, списка и карты.</p>
+    <form class="actions object-actions" action="/objects/{{ obj.object_id }}/delete" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="danger" type="submit">Удалить объект</button>
+        <a href="/objects/{{ obj.object_id }}">Отмена</a>
+    </form>
+</section>
+{% endblock %}

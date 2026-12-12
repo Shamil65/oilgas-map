@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Добавление объекта · Нефтегазовые объекты РБ{% endblock %}
+{% block content %}
+<a class="back" href="/">Вернуться к каталогу</a>
+<section class="panel detail">
+    <div class="page-title"><h1>Добавление объекта</h1></div>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form class="fields" action="/objects/new" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% set name_required = true %}
+        {% include 'object_fields.html' %}
+        <label>Широта<input name="latitude" inputmode="decimal" value="{{ obj.latitude or '' }}" placeholder="54.7351470" maxlength="20" required></label>
+        <label>Долгота<input name="longitude" inputmode="decimal" value="{{ obj.longitude or '' }}" placeholder="55.9587270" maxlength="20" required></label>
+        <div class="actions"><button type="submit">Добавить объект</button><a href="/">Отмена</a></div>
+    </form>
+</section>
+{% endblock %}

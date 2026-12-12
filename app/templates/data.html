@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Данные и статистика · Нефтегазовые объекты РБ{% endblock %}
+{% block content %}
+<div class="page-title">
+    <h1>Данные и статистика</h1>
+    <nav class="tabs" aria-label="Разделы данных">
+        <a href="/data" {% if tab == 'tables' %}aria-current="page"{% endif %}>Таблицы</a>
+        <a href="/data/reports" {% if tab == 'reports' %}aria-current="page"{% endif %}>Хранимые процедуры</a>
+    </nav>
+</div>
+
+{% if tab == 'tables' %}
+<section class="panel data-controls" aria-label="Выбор таблицы и фильтры">
+    <form method="get" action="/data" class="data-picker">
+        <div class="data-picker-field">
+            <label for="data-table">Таблица</label>
+            <select id="data-table" name="dataset">
+                {% for key, item in tables.items() %}<option value="{{ key }}" {% if key == dataset %}selected{% endif %}>{{ item.title }}</option>{% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="plain">Открыть</button>
+    </form>
+    <form method="get" action="/data" class="data-filters{% if dataset == 'objects' %} data-filters-objects{% endif %}">
+        <input type="hidden" name="dataset" value="{{ dataset }}">
+        <label>Поиск<input type="search" name="q" value="{{ q }}" maxlength="120" placeholder="{% if dataset == 'object_types' %}Название или код{% elif dataset == 'data_sources' %}Название или лицензия{% else %}По названию{% endif %}"></label>
+        {% if dataset == 'objects' %}
+        <label>Тип<select name="type_id">
+            <option value="">Все типы</option>
+            {% for item in types %}<option value="{{ item.type_id }}" {% if item.type_id == type_id %}selected{% endif %}>{{ item.name_ru }}</option>{% endfor %}
+        </select></label>
+        <label>Оператор<select name="operator_id">
+            <option value="">Все операторы</option>
+            {% for item in operators %}<option value="{{ item.organization_id }}" {% if item.organization_id == operator_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+        </select></label>
+        <label>Бренд<select name="brand_id">
+            <option value="">Все бренды</option>
+            {% for item in brands %}<option value="{{ item.brand_id }}" {% if item.brand_id == brand_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+        </select></label>
+        {% endif %}
+        <div class="actions data-actions"><button type="submit">Применить</button><a href="/data?dataset={{ dataset }}">Сбросить</a></div>
+    </form>
+</section>
+<div class="data-heading"><h2>{{ table.title }}</h2><p class="muted">Найдено записей: {{ count }}</p></div>
+<section class="panel list-panel" aria-label="Результат просмотра таблицы">
+    {% if rows %}
+    <table>
+        <thead><tr>{% for label in table.columns.values() %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in rows %}<tr>
+            {% for key in table.columns %}<td>
+                {% if key == 'display_name' %}<a href="/objects/{{ row.object_id }}">{{ row[key] }}</a>
+                {% elif row[key] is none %}—
+                {% else %}{{ row[key] }}{% endif %}
+            </td>{% endfor %}
+        </tr>{% endfor %}</tbody>
+    </table>
+    {% if pages > 1 %}
+    <nav class="pagination" aria-label="Страницы таблицы">
+        {% if page > 1 %}<a href="/data?{{ query }}&amp;page={{ page - 1 }}">Назад</a>{% endif %}
+        <span>Страница {{ page }} из {{ pages }}</span>
+        {% if page < pages %}<a href="/data?{{ query }}&amp;page={{ page + 1 }}">Далее</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}<p class="empty">Записей по этим условиям нет.</p>{% endif %}
+</section>
+{% else %}
+<form method="post" action="/data/reports" class="procedure-list" aria-label="Запуск хранимых процедур">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for key, item in reports.items() %}
+    <div class="panel procedure">
+        <strong>{{ item.title }}</strong>
+        <code>CALL {{ item.procedure }}()</code>
+        <button type="submit" name="report" value="{{ key }}" aria-label="Выполнить: {{ item.title }}">Выполнить</button>
+    </div>
+    {% endfor %}
+</form>
+{% if selected %}
+<div class="data-heading"><h2>Результат выполнения</h2><p class="muted"><code>CALL {{ selected.procedure }}()</code></p></div>
+{% if selected.note %}<p class="muted report-note">{{ selected.note }}</p>{% endif %}
+<section class="panel list-panel" aria-label="Результат отчёта">
+    {% if rows %}
+    <table>
+        <thead><tr>{% for label in selected.columns.values() %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in rows %}<tr>
+            {% for key in selected.columns %}<td>{{ row[key] if row[key] is not none else 'NULL' }}</td>{% endfor %}
+        </tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="empty">Данных для отчёта пока нет.</p>{% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

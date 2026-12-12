@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block head %}{% if view == 'map' %}<link rel="stylesheet" href="{{ url_for('static', path='leaflet/leaflet.css') }}">{% endif %}{% endblock %}
+{% block content %}
+<div class="page-title">
+    <div><h1>Каталог объектов</h1><p class="muted">Республика Башкортостан · Найдено {{ count }}</p></div>
+    <div class="actions">
+        {% if user.role in ['editor', 'admin'] %}<a class="button" href="/objects/new">Добавить объект</a>{% endif %}
+        <nav class="tabs" aria-label="Вид каталога">
+            <a href="/?view=map{% if query %}&amp;{{ query }}{% endif %}" {% if view == 'map' %}aria-current="page"{% endif %}>Карта</a>
+            <a href="/?view=list{% if query %}&amp;{{ query }}{% endif %}" {% if view == 'list' %}aria-current="page"{% endif %}>Список</a>
+        </nav>
+    </div>
+</div>
+{% if deleted %}<p class="notice" role="status">Объект удалён.</p>{% endif %}
+<div class="catalog-layout">
+    <aside class="panel filters">
+        <h2>Фильтры</h2>
+        <form class="fields" method="get" action="/">
+            <input type="hidden" name="view" value="{{ view }}">
+            <label>Название<input name="q" type="search" value="{{ q }}" placeholder="Например, Башнефть" maxlength="120"></label>
+            <label>Тип объекта
+                <select name="type_id">
+                    <option value="">Все типы</option>
+                    {% for item in types %}<option value="{{ item.type_id }}" {% if item.type_id == type_id %}selected{% endif %}>{{ item.name_ru }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Оператор
+                <select name="operator_id">
+                    <option value="">Все операторы</option>
+                    {% for item in operators %}<option value="{{ item.organization_id }}" {% if item.organization_id == operator_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Бренд
+                <select name="brand_id">
+                    <option value="">Все бренды</option>
+                    {% for item in brands %}<option value="{{ item.brand_id }}" {% if item.brand_id == brand_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <div class="actions"><button type="submit">Применить</button><a href="/?view={{ view }}">Сбросить</a></div>
+        </form>
+        {% if view == 'map' %}
+        <ul class="legend" aria-label="Условные обозначения">
+            <li><span class="dot station"></span>АЗС / АГЗС</li>
+            <li><span class="dot well"></span>Скважина</li>
+            <li><span class="dot review"></span>Промышленный объект, требуется проверка</li>
+        </ul>
+        {% endif %}
+    </aside>
+    {% if view == 'map' %}
+    <section class="panel map-panel" aria-label="Карта объектов">
+        <p id="map-status" class="map-status" role="status">Загрузка карты…</p>
+        <div id="map" data-query="{{ query }}"></div>
+    </section>
+    {% else %}
+    <section class="panel list-panel" aria-label="Список объектов">
+        {% if rows %}
+        <table>
+            <thead><tr><th>Название</th><th>Тип</th><th>Оператор</th><th>Бренд</th></tr></thead>
+            <tbody>{% for row in rows %}
+                <tr><td><a href="/objects/{{ row.object_id }}">{{ row.display_name }}</a></td><td>{{ row.type_name }}</td><td>{{ row.operator_name or '—' }}</td><td>{{ row.brand_name or '—' }}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+        {% if pages > 1 %}
+        <nav class="pagination" aria-label="Страницы каталога">
+            {% if page > 1 %}<a href="/?view=list&amp;page={{ page - 1 }}{% if query %}&amp;{{ query }}{% endif %}">Назад</a>{% endif %}
+            <span>Страница {{ page }} из {{ pages }}</span>
+            {% if page < pages %}<a href="/?view=list&amp;page={{ page + 1 }}{% if query %}&amp;{{ query }}{% endif %}">Далее</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}<p class="empty">По этим фильтрам объекты не найдены.</p>{% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% if view == 'map' %}
+<script src="{{ url_for('static', path='leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', path='map.js') }}" defer></script>
+{% endif %}
+{% endblock %}

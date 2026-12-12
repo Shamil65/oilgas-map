@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи · Нефтегазовые объекты РБ{% endblock %}
+{% block content %}
+<h1 class="section-title">Пользователи</h1>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% if saved %}<p class="notice" role="status">Изменения сохранены.</p>{% endif %}
+<div class="catalog-layout">
+    <section class="panel filters">
+        <h2>Новая учётная запись</h2>
+        <form action="/users" method="post" class="fields">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label>Логин<input name="username" required minlength="3" maxlength="64" pattern="[A-Za-z0-9._\-]{3,64}"><small>Латинские буквы, цифры, точка, дефис или подчёркивание.</small></label>
+            <label>Пароль<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"><small>От 8 символов.</small></label>
+            <label>Роль<select name="role">{% for code, label in roles.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+            <button type="submit">Создать</button>
+        </form>
+    </section>
+    <section class="panel list-panel" aria-label="Учётные записи">
+        <table>
+            <thead><tr><th>Логин</th><th>Роль</th></tr></thead>
+            <tbody>{% for account in accounts %}
+                <tr><td>{{ account.username }}</td><td>
+                    {% if account.user_id == user.user_id %}{{ roles[account.role] }} (вы)
+                    {% else %}<form action="/users/{{ account.user_id }}/role" method="post" class="actions">
+                        <input type="hidden" name="csrf" value="{{ csrf }}">
+                        <select name="role" aria-label="Роль для {{ account.username }}">{% for code, label in roles.items() %}<option value="{{ code }}" {% if code == account.role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                        <button class="plain" type="submit">Сохранить</button>
+                    </form>{% endif %}
+                </td></tr>
+            {% endfor %}</tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}
